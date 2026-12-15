@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">OtogeRanker</string>
+    <string name="title_activity_main">OtogeRanker</string>
+    <string name="package_name">com.otogeranker.or</string>
+    <string name="custom_url_scheme">com.otogeranker.or</string>
+</resources>
