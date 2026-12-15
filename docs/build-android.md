@@ -1,70 +1,60 @@
-# Android 构建指南
+# Android Build Guide
 
-OtogeRanker 的移动壳基于 [Capacitor 9](https://capacitorjs.com/) 把 Web 应用打包成 Android APK。核心逻辑全部在 TypeScript（`packages/*`），Android 工程只是薄壳。
+**English** | [简体中文](build-android.zh-CN.md)
 
-## 前置条件
+OtogeRanker's mobile shell uses [Capacitor 9](https://capacitorjs.com/) to package the web app into an Android APK. All core logic lives in TypeScript (`packages/*`); the Android project is a thin shell.
 
-| 依赖 | 版本 | 说明 |
+## Prerequisites
+
+| Dependency | Version | Notes |
 |---|---|---|
-| Node.js | ≥ 20 | 根目录 `package.json` 的 `engines` 要求 |
+| Node.js | ≥ 20 | required by the root `package.json` `engines` field |
 | pnpm | 9.x | `corepack enable && corepack prepare pnpm@9 --activate` |
-| JDK | 17 | Gradle 9.x 需要；JDK 21 亦可 |
-| Android SDK | API 35（compileSdk） | 需安装 `platform-tools`、`build-tools;35.0.0`、`platforms;android-35` |
+| JDK | 17 | required by Gradle 9.x; JDK 21 also works |
+| Android SDK | API 35 (compileSdk) | install `platform-tools`, `build-tools;35.0.0`, `platforms;android-35` |
 
-> 本机开发中，JDK / SDK / Gradle 都放在仓库根的 `_tools/` 目录（约 2.2 GB）。该目录**已加入 `.gitignore`，不会上传**——它是环境相关的本地工具链，换台机器需自行安装上述依赖。
+> During development, the JDK / SDK / Gradle distributions lived in the repository-root `_tools/` directory (~2.2 GB). That directory is **gitignored and never uploaded** — it is environment-specific. On a new machine, install the dependencies above yourself.
 
-## 构建步骤
+## Build steps
 
-在仓库根目录执行：
+From the repository root:
 
 ```bash
-# 1. 安装依赖（首次）
+# 1. Install dependencies (first time)
 pnpm install
 
-# 2. 校验：类型检查 + 测试 + 构建全部通过
+# 2. Verify: typecheck + tests + build all pass
 pnpm typecheck
 pnpm test
 pnpm build
 
-# 3. 同步 Web 产物到 Android 工程并打包
+# 3. Sync web assets into the Android project and package
 cd apps/web
 pnpm cap:sync        # = vite build && cap sync android
 cd android
 ./gradlew assembleDebug
 ```
 
-产物位置：`apps/web/android/app/build/outputs/apk/debug/app-debug.apk`。
+Output: `apps/web/android/app/build/outputs/apk/debug/app-debug.apk`.
 
-安装到设备/模拟器：
+Install on a device or emulator:
 
 ```bash
 adb install -r apps/web/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## 本机 _tools 工具链（未入库）
+## Capacitor configuration
 
-若沿用本机环境，根目录 `_tools/` 内含：
-
-- `jdk/`、`jdk21dir/`：JDK 17 / 21
-- `sdk/`：Android SDK（cmdline-tools、platforms、build-tools）
-- `gradle-9.8.2-all.zip`：Gradle 发行包
-- `shim/`：本地包装脚本
-- 若干调试截图与探针脚本（`*.png`、`fetch_probe*`、`serve_probe.js` 等）
-
-这些均为临时/环境产物，不入库。新环境按「前置条件」自行安装即可。
-
-## Capacitor 配置
-
-`apps/web/capacitor.config.ts`：
+`apps/web/capacitor.config.ts`:
 
 - `appId`: `com.otogeranker.or`
 - `appName`: `OtogeRanker`
 - `webDir`: `dist`
 
-原生插件：`NativeHttpPlugin.java`（`apps/web/android/app/src/main/java/com/otogeranker/or/`），用于绕过 WebView 的 CORS 限制直连第三方查分源。`AndroidManifest.xml` 已声明 `INTERNET` 权限。
+Native plugin: `NativeHttpPlugin.java` (`apps/web/android/app/src/main/java/com/otogeranker/or/`) bypasses WebView CORS restrictions to reach third-party score trackers directly. `AndroidManifest.xml` declares the `INTERNET` permission.
 
-## 常见问题
+## Troubleshooting
 
-- **`gradlew` 报 SDK 路径错误**：在项目根创建 `local.properties` 写入 `sdk.dir=/你的/SDK/路径`（该文件已被 Android 的 `.gitignore` 忽略）。
-- **切换机器后 `cap sync` 找不到 Android 平台**：先 `pnpm install` 确保 `@capacitor/android` 已安装，再执行 `pnpm cap:sync`。
-- **Web 资源未更新**：`cap sync` 会覆盖 `app/src/main/assets/public`，勿手动改动该目录（已 gitignore）。
+- **`gradlew` reports a wrong SDK path**: create `local.properties` in the Android project root with `sdk.dir=/path/to/your/sdk` (the file is already gitignored by the Android template).
+- **`cap sync` cannot find the Android platform after switching machines**: run `pnpm install` first so `@capacitor/android` is present, then `pnpm cap:sync`.
+- **Web assets not updating**: `cap sync` overwrites `app/src/main/assets/public`; never edit that directory by hand (it is gitignored).

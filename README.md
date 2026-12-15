@@ -1,97 +1,101 @@
 # OtogeRanker (OR)
 
-> 跨端、本地优先的多音游数据聚合与一图流工具 —— 一个应用，装下你所有的音游成绩。
+**English** | [简体中文](README.zh-CN.md)
 
-**简称：OR**（包名 `@or/*`、Android 应用 ID `com.otogeranker.or`）
+> Cross-platform, local-first rhythm-game stats aggregation & one-image cards — one app for all your rhythm game scores.
 
-OtogeRanker 让你在一个应用里绑定 maimai DX、冰与火之舞、Muse Dash、Phira 等多个音游账号，一键查看全部成绩，并生成精心排版、可分享的「一图流」成绩卡片。**你的数据只属于你**：核心逻辑全部在设备本地运行，没有账号系统、没有云端存储、不自建服务器——数据直接来自官方 API、社区查分源或本地存档，凭证也只保存在你自己的设备上。
+**Short name: OR** (packages `@or/*`, Android application ID `com.otogeranker.or`)
 
-## 当前状态
+OtogeRanker lets you bind rhythm game accounts — maimai DX, ADOFAI, Muse Dash, Phira and more — in one app, review all your scores at a glance, and generate beautifully typeset, shareable "one-image" score cards. **Your data belongs to you**: all core logic runs on-device, with no account system, no cloud storage, and no self-hosted server. Data comes straight from official APIs, community score trackers, or local save files, and credentials never leave your device.
 
-| 能力 | 状态 |
+> This is an independent implementation — **not** a fork of rRanker, and not affiliated with its author or any game developer. It only borrows the proven `game × provider` layering idea; clean-room rewrite, no code copied.
+
+## Current status
+
+| Capability | Status |
 |---|---|
-| 账号页：选游戏 → 选数据源 → 填凭证 → 验证绑定 → 解绑 | ✅ |
-| 账号本地持久化（重开免输入，启动自动加载） | ✅ |
-| 首页从已绑定账号加载成绩、生成一图流卡片 | ✅ |
-| 数据源：maimai DX（水鱼查分器 / majdata）、冰与火之舞（TUF）、Muse Dash、Phira | ✅ |
-| 第三方查分源公共玩家搜索（水鱼 QQ 号搜索） | ✅ |
-| Android APK 打包与设备安装 | ✅ |
-| 桌面（Tauri）/ 鸿蒙（ArkTS）壳 | 🚧 预留，未实现 |
-| osu! / Phigros 适配器 | 🚧 骨架预留，未接入 |
+| Account page: pick game → pick source → enter credentials → verify binding → unbind | ✅ |
+| Local account persistence (no re-entry after restart, auto-load on launch) | ✅ |
+| Home page loads scores from bound accounts, generates one-image cards | ✅ |
+| Data sources: maimai DX (Diving-Fish / majdata), ADOFAI (TUF), Muse Dash, Phira | ✅ |
+| Public player search on community trackers (Diving-Fish QQ lookup) | ✅ |
+| Android APK packaging and device install | ✅ |
+| Desktop (Tauri) / HarmonyOS (ArkTS) shells | 🚧 reserved, not implemented |
+| osu! / Phigros adapters | 🚧 skeleton reserved, not wired up |
 
-## 功能
+## Features
 
-- **多音游聚合**：一个应用管理 maimai DX、冰与火之舞、Muse Dash、Phira 等账号。
-- **灵活绑定**：不同数据源有不同绑定方式（公开玩家号 / 凭证 / Token / 本地存档），账号页动态渲染对应表单。
-- **本地优先**：账号、凭证、成绩缓存全部存在设备本地；不上传、不依赖自建后端。
-- **一图流卡片**：SVG-first 的纯函数渲染，各端自行栅格化。
-- **跨端核心**：TypeScript 纯核心（不依赖 DOM/React），一份逻辑可用于 Web、Android、未来的桌面/鸿蒙。
+- **Multi-game aggregation**: manage maimai DX, ADOFAI, Muse Dash, Phira and more in one app.
+- **Flexible binding**: each data source has its own binding style (public player id / credentials / token / local save), dynamically rendered by the account page.
+- **Local-first**: accounts, credentials and score caches all live on your device; nothing uploaded, no backend dependency.
+- **One-image cards**: SVG-first pure-function rendering, rasterized per platform.
+- **Cross-platform core**: pure TypeScript core (no DOM/React dependencies), one logic base for Web, Android, and future desktop/HarmonyOS shells.
 
-## 快速开始
+## Quick start
 
 ```bash
-# 前置：Node >= 20，pnpm 9
+# Prerequisites: Node >= 20, pnpm 9
 corepack enable && corepack prepare pnpm@9 --activate
 
-pnpm install          # 安装依赖
-pnpm typecheck        # 类型检查
-pnpm test             # 单测
-pnpm build            # 构建所有包
+pnpm install          # install dependencies
+pnpm typecheck        # type check
+pnpm test             # unit tests
+pnpm build            # build all packages
 
-# 开发 Web 应用
+# Develop the web app
 cd apps/web && pnpm dev
 
-# 打包 Android APK（见 docs/build-android.md）
+# Build the Android APK (see docs/build-android.md)
 pnpm cap:sync
 cd android && ./gradlew assembleDebug
 ```
 
-Android 构建的完整说明（JDK / SDK 版本、本机 `_tools/` 工具链、Capacitor 配置、常见问题）见 [docs/build-android.md](docs/build-android.md)。
+Full Android build instructions (JDK / SDK versions, Capacitor configuration, common issues) live in [docs/build-android.md](docs/build-android.md).
 
-## 目录结构
+## Repository layout
 
 ```
 otogeranker/
 ├── packages/
-│   ├── core/               # @or/core：Zod 模型、game×provider 契约、绑定描述符、AccountStore（平台无关）
-│   ├── adapter-maimai/     # @or/adapter-maimai：maimai DX 适配器 + 水鱼查分器 provider
-│   ├── adapters/           # @or/adapters：adofai / musedash / phira / majdata 适配器与通用工具（MD5 / Cookie / HTTP）
-│   ├── renderer/           # @or/renderer：统一模型 → SVG 一图流（纯函数 + 快照测试）
-│   └─（osu / phigros 等预留包）
+│   ├── core/               # @or/core: Zod models, game×provider contracts, binding descriptors, AccountStore (platform-agnostic)
+│   ├── adapter-maimai/     # @or/adapter-maimai: maimai DX adapter + Diving-Fish provider
+│   ├── adapters/           # @or/adapters: ADOFAI / Muse Dash / Phira / majdata adapters + shared utilities (MD5 / cookies / HTTP)
+│   ├── renderer/           # @or/renderer: unified model → SVG one-image card (pure functions + snapshot tests)
+│   └─ (osu / phigros reserved)
 ├── apps/
-│   ├── web/                # @or/web：双视图界面（首页 / 账号页）+ Capacitor Android 壳
-│   ├── desktop/            # Tauri 壳（预留）
-│   ├── mobile/             # 移动端（预留）
-│   └── harmony/            # 鸿蒙 ArkTS 壳（预留）
-├── docs/
-│   └── build-android.md        # Android 构建指南
-├── _tools/                 # ⛔ 本地工具链（JDK/SDK/Gradle/截图），已 gitignore，不上传
-└── _reference/             # ⛔ rRanker-plugins 参考 clone（AGPL），已 gitignore，不上传
+│   ├── web/                # @or/web: two-view UI (home / accounts) + Capacitor Android shell
+│   ├── desktop/            # Tauri shell (reserved)
+│   ├── mobile/             # mobile shell (reserved)
+│   └── harmony/            # HarmonyOS ArkTS shell (reserved)
+└── docs/
+    └── build-android.md    # Android build guide
 ```
 
-## 架构
+## Architecture
 
-核心是两条正交轴：**game（游戏语义）× provider（数据来源 / 凭据）**。
+The core is built on two orthogonal axes: **game** (game semantics) × **provider** (data source / credentials).
 
-- `game` 定义领域模型与成绩语义（maimai rating、adofai ranked score 等）。
-- `provider` 定义数据从哪来、怎么认证（公开玩家号 / 凭证 / Token / 本地文件）。
-- 同一游戏可有多个 provider；新增数据源不改游戏模型，反之亦然。
-- 账号绑定由 `ProviderDescriptor` 描述（字段、绑定方式、是否公开搜索），账号页据此动态渲染表单。
+- A `game` defines the domain model and score semantics (maimai rating, ADOFAI ranked score, ...).
+- A `provider` defines where data comes from and how to authenticate (public player id / credentials / token / local file).
+- One game can have many providers; adding a source never touches game models, and vice versa.
+- Models are strictly validated with Zod. Binding flows are described by `ProviderDescriptor` (fields, binding kind, public-search support); the account page renders its forms dynamically — adding a data source means implementing one `BindableProvider`, with zero UI changes.
 
-核心模型由 Zod 强校验，绑定流程由 `ProviderDescriptor` 描述（字段、绑定方式、是否支持公开玩家搜索），账号页据此动态渲染表单——新增一个数据源只需要实现一个 `BindableProvider`，UI 零改动。
+## Roadmap
 
-## 技术路线
+- **Pure TypeScript core**: Zod models + game×provider adapters, one logic base reused across Web / Android / desktop / HarmonyOS.
+- **Rust deferred**: when needed, Tauri (itself Rust + WebView) can gradually take over the core without a rewrite.
+- **Local-first**: caches / accounts / credentials stay on-device; no self-hosted backend; community score trackers accepted.
+- **SVG-first cards**: the core emits pure SVG; each platform rasterizes it.
 
-- **TypeScript 纯核心**：Zod 模型 + game×provider 适配器，一份逻辑复用于 Web / Android / 桌面 / 鸿蒙。
-- **Rust 暂缓**：需要时用 Tauri（本身 Rust + WebView）渐进接管核心，无需推翻重来。
-- **本地优先**：缓存 / 账号 / 凭据都在设备；无自建后端；接受第三方查分源。
-- **一图流 SVG-first**：核心产出纯 SVG，各端自行栅格化。
+## Target games
 
-## 目标游戏
+Prioritized by mature APIs / community tooling and controllable risk: maimai / chunithm (Diving-Fish / LXNS), osu! (official API), Muse Dash, Phigros (TapTap cloud saves), Phira, ADOFAI. Arcaea is deferred (gray-area score tracking).
 
-优先 API 或社区工具成熟、风险可控的游戏：maimai / chunithm（水鱼 / 落雪）、osu!（官方 API）、Muse Dash、Phigros（TapTap 云存档）、Phira、冰与火之舞。Arcaea 暂缓（查分灰色地带）。
+## Documentation
 
-## 相关文档
+- [Android build guide](docs/build-android.md)
+- [Android 构建指南（中文）](docs/build-android.zh-CN.md)
 
-- [Android 构建指南](docs/build-android.md)
+## License
 
+Core libraries planned under MIT / Apache-2.0 (clean-room rewrite, no AGPL contamination). The reference project rRanker-plugins is AGPL-3.0; only its architectural ideas were studied — none of its code is in this repository.
