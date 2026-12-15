@@ -86,7 +86,13 @@ export interface BindableProvider extends Provider {
     query: string,
     context: { fetchImpl: FetchLike; signal?: AbortSignal },
   ): Promise<PlayerCandidate[]>;
-  bind(context: BindContext): Promise<BindResult>;
+  bind(context: BindContext, hooks?: { onPayloadParsed?: (payload: unknown) => void | Promise<void> }): Promise<BindResult>;
+}
+
+/** Generic bind hooks passed through to providers (e.g. QR import post-processing). */
+export interface BindHooks {
+  /** Called with the raw parsed payload when a provider finishes parsing (any shape). */
+  onPayloadParsed?: (payload: unknown) => void | Promise<void>;
 }
 
 export function isBindable(provider: Provider | undefined): provider is BindableProvider {

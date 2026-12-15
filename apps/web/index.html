@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>OtogeRanker · OR</title>
     <style>
       * { box-sizing: border-box; }
@@ -12,22 +12,17 @@
         color: #eef2fa;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
         min-height: 100vh;
-        padding: 16px;
+        padding: 16px 16px 88px;
+        --accent: #4c6ef5;
       }
       header { max-width: 760px; margin: 0 auto 14px; }
       h1 { font-size: 20px; margin: 0 0 2px; }
       .tagline { color: #8996b2; font-size: 12px; margin: 0; }
-      nav { display: flex; gap: 6px; margin-top: 12px; }
-      nav button {
-        flex: none; width: auto; margin: 0; padding: 7px 16px;
-        background: transparent; color: #9aa7c2; font-size: 13px; font-weight: 500;
-        border: 1px solid #2c3750; border-radius: 8px;
-      }
-      nav button.active { background: #4c6ef5; color: #fff; border-color: #4c6ef5; }
       .panel {
         max-width: 760px; margin: 0 auto 16px; background: #141a28;
         border: 1px solid #232c40; border-radius: 12px; padding: 16px;
       }
+      .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
       label { display: block; font-size: 12px; color: #9aa7c2; margin: 12px 0 6px; }
       label:first-child { margin-top: 0; }
       input, select {
@@ -36,14 +31,20 @@
       }
       input:focus, select:focus { outline: none; border-color: #5b7cfa; }
       button.primary {
-        margin-top: 14px; width: 100%; padding: 12px; background: #4c6ef5; color: #fff;
+        margin-top: 14px; width: 100%; padding: 12px; background: var(--accent); color: #fff;
         border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;
       }
       button.primary:disabled { opacity: .55; cursor: wait; }
       button.ghost {
-        margin-top: 10px; width: auto; padding: 6px 12px; background: transparent;
+        margin-top: 0; width: auto; padding: 6px 12px; background: transparent;
         color: #8fb0ff; font-size: 12px; border: 1px solid #2c3750; border-radius: 8px; cursor: pointer;
       }
+      button.ghost:disabled { opacity: .5; cursor: wait; }
+      button.sync-btn {
+        width: auto; margin: 0; padding: 7px 14px; background: var(--accent); color: #fff;
+        border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+      }
+      button.sync-btn:disabled { opacity: .55; cursor: wait; }
       .muted { color: #7f8caa; font-size: 12px; }
       .status { font-size: 13px; margin-top: 12px; min-height: 18px; color: #ffd166; }
       .view { display: none; }
@@ -51,7 +52,7 @@
       #card { max-width: 760px; margin: 0 auto; }
       #card svg { width: 100%; height: auto; border-radius: 12px; display: block; }
 
-      /* Account list */
+      /* Game / account rows */
       .account-item {
         display: flex; align-items: center; gap: 10px; padding: 12px;
         background: #0f1420; border: 1px solid #232c40; border-radius: 10px; margin-bottom: 8px;
@@ -63,13 +64,16 @@
         font-size: 11px; color: #8fb0ff; background: #1b2440;
         padding: 2px 8px; border-radius: 999px; white-space: nowrap;
       }
+      .row-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
       button.remove {
         width: auto; margin: 0; padding: 6px 10px; background: transparent;
         color: #ff8787; font-size: 12px; border: 1px solid #4a2733; border-radius: 8px; cursor: pointer;
       }
-      .card-select {
-        display: flex; gap: 8px; align-items: center;
+      button.view-btn {
+        width: auto; margin: 0; padding: 6px 10px; background: transparent;
+        color: #8fb0ff; font-size: 12px; border: 1px solid #2c3750; border-radius: 8px; cursor: pointer;
       }
+      .card-select { display: flex; gap: 8px; align-items: center; }
       .card-select select { flex: 1; }
       .candidates { margin-top: 6px; border: 1px solid #2c3750; border-radius: 8px; overflow: hidden; }
       .candidates div {
@@ -79,54 +83,217 @@
       .candidates div:hover { background: #1b2440; }
       .section-title { font-size: 13px; color: #cfd8ee; font-weight: 600; margin: 4px 0 10px; }
       .back-link { font-size: 12px; color: #8fb0ff; cursor: pointer; background: none; border: none; padding: 0; width: auto; }
+
+      /* Home game selector chips */
+      .game-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+      .game-tabs button {
+        flex: none; margin: 0; padding: 7px 12px; background: #0f1420; color: #8996b2;
+        border: 1px solid #232c40; border-radius: 999px; font-size: 13px; cursor: pointer;
+        white-space: nowrap; font-family: inherit;
+      }
+      .game-tabs button.active { color: #fff; border-color: var(--accent); background: #1b2440; font-weight: 600; }
+
+      /* Settings menu */
+      .settings-menu { display: flex; flex-direction: column; gap: 8px; }
+      .settings-item {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 14px; background: #0f1420; border: 1px solid #232c40; border-radius: 10px;
+        color: #eef2fa; font-size: 14px; cursor: pointer; width: 100%; margin: 0;
+        text-align: left; font-family: inherit;
+      }
+      .settings-item .chev { color: #7f8caa; font-size: 12px; }
+      .settings-item .desc { font-size: 12px; color: #8996b2; margin-top: 2px; }
+      .subpage-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+      .accent-list { display: flex; gap: 10px; margin-top: 10px; }
+      .accent-swatch {
+        width: 34px; height: 34px; border-radius: 999px; border: 2px solid #232c40; cursor: pointer;
+        padding: 0; margin: 0;
+      }
+      .accent-swatch.active { border-color: #fff; }
+      .about-link { display: block; color: #8fb0ff; font-size: 13px; margin-top: 8px; word-break: break-all; }
+
+      /* Score detail rows */
+      .score-row {
+        display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+        background: #0f1420; border: 1px solid #232c40; border-radius: 8px; margin-bottom: 6px;
+      }
+      .score-row .s-title { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .score-row .s-meta { font-size: 12px; color: #8996b2; white-space: nowrap; }
+      .score-row .s-acc { font-size: 13px; color: #ffd166; white-space: nowrap; }
+
+      /* Bottom navigation */
+      .bottom-nav {
+        position: fixed; left: 50%; transform: translateX(-50%); bottom: 0;
+        width: min(100%, 760px); display: flex; background: #10141f;
+        border-top: 1px solid #232c40; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+        z-index: 20;
+      }
+      .bottom-nav button {
+        flex: 1; margin: 0; padding: 8px 0; background: transparent; border: none;
+        color: #7f8caa; font-size: 12px; cursor: pointer; border-radius: 8px;
+      }
+      .bottom-nav button.active { color: #8fb0ff; background: #17203a; font-weight: 600; }
+      .bottom-nav button.active { color: var(--accent); }
+
+      /* QR import modal */
+      .modal-overlay {
+        position: fixed; inset: 0; background: rgba(4, 7, 14, .78);
+        display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 30;
+      }
+      .modal-panel {
+        width: min(100%, 520px); background: #141a28; border: 1px solid #232c40;
+        border-radius: 14px; padding: 18px;
+      }
+      .modal-panel .actions { display: flex; gap: 10px; margin-top: 12px; }
+      .modal-panel .actions button.primary { margin-top: 0; flex: 1; }
+      .modal-panel .actions button.ghost { flex: 1; padding: 12px; font-size: 14px; }
+      .modal-panel .close-row { margin-top: 12px; text-align: center; }
     </style>
   </head>
   <body>
     <header>
       <h1>OtogeRanker <span style="color:#4c6ef5;font-size:14px;">OR</span></h1>
       <p class="tagline">本地优先 · 多音游数据聚合 · 一图流成绩卡</p>
-      <nav>
-        <button id="tab-home" class="active">首页</button>
-        <button id="tab-accounts">账号页</button>
-      </nav>
     </header>
 
     <!-- HOME -->
     <section id="view-home" class="view active">
       <div class="panel">
-        <div id="account-picker-wrap">
-          <label for="account-picker">已绑定账号</label>
-          <div class="card-select">
-            <select id="account-picker"></select>
-          </div>
-          <button id="load" class="primary">加载成绩并生成卡片</button>
-          <div class="demo">还没有账号？到「账号页」添加绑定信息。<button id="use-demo">或用内置示例数据试一下</button></div>
+        <div class="panel-head">
+          <div class="section-title" style="margin:0;">当前游戏</div>
+          <button id="sync-btn" class="sync-btn">同步数据</button>
         </div>
-        <div id="status" class="status"></div>
+        <div id="home-games" class="game-tabs"></div>
+        <div id="home-list"></div>
+        <div class="status" id="status"></div>
       </div>
-      <div id="card"></div>
     </section>
 
-    <!-- ACCOUNT PAGE -->
-    <section id="view-accounts" class="view">
+    <!-- DETAIL -->
+    <section id="view-detail" class="view">
       <div class="panel">
-        <div class="section-title">已绑定账号</div>
-        <div id="account-list"></div>
-        <button id="add-account" class="primary">+ 添加账号</button>
+        <div class="panel-head">
+          <div class="section-title" style="margin:0;">成绩详情</div>
+          <span id="detail-source" class="muted"></span>
+        </div>
+        <div id="detail-info" class="muted"></div>
       </div>
-      <div id="bind-panel" class="panel" style="display:none;">
-        <button id="bind-back" class="back-link">← 返回账号列表</button>
-        <div class="section-title" style="margin-top:14px;">添加账号</div>
-        <label for="bind-game">① 选择游戏</label>
-        <select id="bind-game"></select>
-        <label for="bind-source">② 选择数据源</label>
-        <select id="bind-source"></select>
-        <div id="bind-fields"></div>
-        <div id="bind-candidates" class="candidates" style="display:none;"></div>
-        <button id="bind-submit" class="primary">验证并绑定</button>
-        <div id="bind-status" class="status"></div>
+      <div id="card"></div>
+      <div class="panel">
+        <div class="section-title">全部成绩</div>
+        <div id="detail-list"></div>
       </div>
     </section>
+
+    <!-- SEARCH -->
+    <section id="view-search" class="view">
+      <div class="panel">
+        <div class="section-title">搜索成绩</div>
+        <input id="search-input" type="search" placeholder="输入曲名 / 难度搜索已同步的成绩" autocomplete="off" />
+        <div id="search-results" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="panel" id="settings-menu-panel">
+        <div class="section-title">设置</div>
+        <div class="settings-menu">
+          <button id="open-bind" class="settings-item" type="button">
+            <span>账号绑定<span class="desc">管理已绑定账号，添加或解绑数据源</span></span>
+            <span class="chev">›</span>
+          </button>
+          <button id="open-personalize" class="settings-item" type="button">
+            <span>个性化设置<span class="desc">强调色与界面偏好</span></span>
+            <span class="chev">›</span>
+          </button>
+          <button id="open-about" class="settings-item" type="button">
+            <span>关于项目<span class="desc">版本信息与开源地址</span></span>
+            <span class="chev">›</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SETTINGS · BIND -->
+      <div id="settings-bind" style="display:none;">
+        <div class="panel">
+          <div class="subpage-head">
+            <button id="settings-bind-back" class="back-link">← 返回设置</button>
+          </div>
+          <div class="section-title">账号绑定</div>
+          <div id="account-list"></div>
+          <button id="add-account" class="primary">+ 添加账号</button>
+        </div>
+        <div id="bind-panel" class="panel" style="display:none;">
+          <button id="bind-back" class="back-link">← 返回账号列表</button>
+          <div class="section-title" style="margin-top:14px;">添加账号</div>
+          <label for="bind-game">① 选择游戏</label>
+          <select id="bind-game"></select>
+          <label for="bind-source">② 选择数据源</label>
+          <select id="bind-source"></select>
+          <div id="bind-fields"></div>
+          <div id="bind-candidates" class="candidates" style="display:none;"></div>
+          <button id="bind-submit" class="primary">验证并绑定</button>
+          <div id="bind-status" class="status"></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS · PERSONALIZE -->
+      <div id="settings-personalize" class="panel" style="display:none;">
+        <div class="subpage-head">
+          <button id="settings-personalize-back" class="back-link">← 返回设置</button>
+        </div>
+        <div class="section-title">个性化设置</div>
+        <label style="margin-top:0;">强调色</label>
+        <div id="accent-list" class="accent-list"></div>
+        <p class="muted" style="margin-top:12px;">选择后立即生效，并保存在本机。</p>
+      </div>
+
+      <!-- SETTINGS · ABOUT -->
+      <div id="settings-about" class="panel" style="display:none;">
+        <div class="subpage-head">
+          <button id="settings-about-back" class="back-link">← 返回设置</button>
+        </div>
+        <div class="section-title">关于项目</div>
+        <div class="muted">应用名称</div>
+        <div style="font-size:15px;font-weight:600;margin:2px 0 10px;">OtogeRanker（OR）</div>
+        <div class="muted">版本</div>
+        <div id="about-version" style="font-size:15px;font-weight:600;margin:2px 0 10px;">v0.1.0</div>
+        <p class="muted" style="margin-top:0;">
+          跨端、本地优先的多音游数据聚合与一图流工具。你的账号与成绩只保存在本机。
+        </p>
+        <a class="about-link" href="https://github.com/Agnes4m/OtogeRanker" target="_blank" rel="noreferrer">GitHub · Agnes4m/OtogeRanker</a>
+        <div class="muted" style="margin-top:10px;">MIT License</div>
+      </div>
+    </section>
+
+    <!-- QR IMPORT MODAL -->
+    <div id="qr-modal" class="modal-overlay" style="display:none;">
+      <div class="modal-panel">
+        <div class="section-title" style="margin:0 0 6px;">从第三方导入 · 舞萌 DX</div>
+        <p class="muted" style="margin:0 0 10px;">
+          读取游戏内「玩家二维码」中的成绩并保存到本机（二维码含登录态，解析后即失效；请勿分享给他人）。
+        </p>
+        <div class="actions">
+          <button id="qr-gallery" class="primary" type="button">从相册选择</button>
+          <button id="qr-camera" class="ghost" type="button">拍照识别</button>
+        </div>
+        <input id="qr-gallery-input" type="file" accept="image/*" style="display:none;" />
+        <input id="qr-camera-input" type="file" accept="image/*" capture="environment" style="display:none;" />
+        <label for="qr-paste" style="margin-top:14px;">或粘贴二维码文本</label>
+        <input id="qr-paste" type="text" placeholder="SGWCMAID…" autocomplete="off" />
+        <button id="qr-paste-btn" class="ghost" style="margin-top:8px;width:100%;padding:10px;">使用文本导入</button>
+        <div id="qr-status" class="status"></div>
+        <div class="close-row"><button id="qr-close" class="back-link">取消</button></div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button id="tab-home" class="active">首页</button>
+      <button id="tab-detail">详情</button>
+      <button id="tab-search">搜索</button>
+      <button id="tab-settings">设置</button>
+    </nav>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

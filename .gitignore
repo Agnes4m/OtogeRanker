@@ -1,39 +1,24 @@
-# ── 本地工具链与临时文件（体积巨大 / 与代码无关，禁止上传）──
-# 本地 JDK / Android SDK / Gradle 发行包 / 调试截图 / 探针脚本（约 2.2 GB）
-/_tools/
-# 构建产物的 APK（source 提交后本地构建即可）
-/*.apk
-*.apk
+﻿# Node
+node_modules/
+dist/
 
-# 参考仓库（rRanker-plugins 临时 clone，仅用于提炼架构，AGPL 代码不得入库）
+# Build outputs
+*.apk
+*.aab
+
+# Local JDK / Android SDK / Gradle dist / debug screenshots / probe scripts (~2.2 GB)
+/_tools/
+
+# Reference repo (rRanker-plugins temp clone, AGPL - never commit)
 /_reference/
 
-# 内部规划文档（面向开发过程，不对外展示）
+# planning docs (not for upload)
 /docs/architecture-draft.md
 /docs/naming.md
 
-# Node / pnpm
-node_modules/
-dist/
-*.tsbuildinfo
+# pnpm
 .pnpm-store/
 
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-dist/
-build/
-
-# 环境/密钥
-.env
-.env.*
-!.env.example
-
-# 编辑器/系统
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
+# machine-local gradle config (contains local JDK path)
+apps/web/android/gradle.properties
+*.tsbuildinfo

@@ -1,6 +1,7 @@
 import {
   maimaiAdapter,
   divingFishProvider,
+  lxnsProvider,
 } from '@or/adapter-maimai';
 import {
   adofaiAdapter,
@@ -34,7 +35,11 @@ export interface CatalogEntry {
 export const GAMES: { game: GameProfile; entries: CatalogEntry[] }[] = [
   {
     game: maimaiAdapter.profile,
-    entries: [{ provider: divingFishProvider, descriptor: divingFishProvider.descriptor, adapter: maimaiAdapter, game: maimaiAdapter.profile }],
+    entries: [
+      { provider: divingFishProvider, descriptor: divingFishProvider.descriptor, adapter: maimaiAdapter, game: maimaiAdapter.profile },
+      { provider: lxnsProvider, descriptor: lxnsProvider.descriptor, adapter: maimaiAdapter, game: maimaiAdapter.profile },
+      { provider: majdataProvider, descriptor: majdataProvider.descriptor, adapter: majdataAdapter, game: maimaiAdapter.profile },
+    ],
   },
   {
     game: { gameId: 'adofai', name: '冰与火之舞', ratingLabel: 'Ranked Score' },
@@ -48,11 +53,7 @@ export const GAMES: { game: GameProfile; entries: CatalogEntry[] }[] = [
     game: phiraAdapter.profile,
     entries: [{ provider: phiraProvider, descriptor: phiraProvider.descriptor, adapter: phiraAdapter, game: phiraAdapter.profile }],
   },
-  {
-    game: majdataAdapter.profile,
-    entries: [{ provider: majdataProvider, descriptor: majdataProvider.descriptor, adapter: majdataAdapter, game: majdataAdapter.profile }],
-  },
-];
+].filter((group) => group.entries.length > 0);
 
 const BY_PROVIDER = new Map<string, CatalogEntry>();
 for (const group of GAMES) {
@@ -64,6 +65,8 @@ export function getEntry(providerId: string): CatalogEntry | undefined {
 }
 
 export function gameName(gameId: string): string {
+  // Legacy accounts bound before the maimai/majdata merge still carry gameId 'majdata'.
+  if (gameId === 'majdata') gameId = 'maimai';
   const group = GAMES.find((g) => g.game.gameId === gameId);
   return group?.game.name ?? gameId;
 }
